@@ -1,0 +1,63 @@
+
+# =============================================
+# PRICEWISE AI - GITIGNORE
+# =============================================
+
+# Credenciales y configuracion privada
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Entornos virtuales
+.venv/
+venv/
+env/
+
+# Cache de Python y pruebas
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+htmlcov/
+
+# Archivos del sistema y editores
+.vs/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Archivos temporales
+*.log
+*.tmp
+*.bak
+
+# Datos originales grandes:
+# se documentara su fuente y descarga
+datalake/raw/*
+!datalake/raw/.gitkeep
+
+# Archivos intermedios no necesarios en Docker
+datalake/processed/*
+!datalake/processed/.gitkeep
+
+# Datos necesarios para ejecutar PriceWise AI
+!datalake/processed/comparador.csv
+!datalake/processed/datos_ml_completos.csv
+
+# Datos y resultados para reproducir el estudio
+!datalake/processed/datos_ml.csv
+!datalake/processed/series_utiles.csv
+!datalake/processed/metricas_modelos.csv
+!datalake/processed/validacion_modelos.csv
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Modelos de produccion:
+# random_forest.joblib y gradient_boosting.joblib
+# permanecen incluidos en Git

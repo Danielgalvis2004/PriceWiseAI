@@ -1,0 +1,4 @@
+modelo,MAE,RMSE
+ultimo_precio,0.055421,0.428311
+random_forest,0.131336,0.61181
+gradient_boosting,0.132701,0.644236

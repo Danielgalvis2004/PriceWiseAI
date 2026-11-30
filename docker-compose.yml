@@ -1,0 +1,127 @@
+
+# =====================================================
+# PRICEWISE AI - DOCKER COMPOSE
+# Universidad de Antioquia
+# Sistema inteligente de comparacion y estimacion
+# de precios con Machine Learning
+# =====================================================
+
+name: pricewise-ai
+
+# Conexion compartida a PostgreSQL
+x-conexion-bd: &conexion-bd
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+
+services:
+
+  # ===================================================
+  # 1. POSTGRESQL
+  # ===================================================
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+
+    volumes:
+      - datos_bd:/var/lib/postgresql/data
+
+    # Puerto 5433 en Windows, 5432 dentro de Docker
+    ports:
+      - "5433:5432"
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ===================================================
+  # 2. ETL - CARGA DE DATOS REALES
+  # ===================================================
+  etl:
+    build:
+      context: ./services/etl
+
+    environment:
+      <<: *conexion-bd
+      DATALAKE_DIR: /datalake/processed
+
+    volumes:
+      - ./datalake:/datalake:ro
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: "no"
+
+  # ===================================================
+  # 3. FASTAPI + MODELOS MACHINE LEARNING
+  # ===================================================
+  api:
+    build:
+      context: ./services/api
+
+    restart: unless-stopped
+
+    environment:
+      <<: *conexion-bd
+      MODELS_DIR: /models
+
+    volumes:
+      - ./models:/models:ro
+
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+    depends_on:
+      db:
+        condition: service_healthy
+      etl:
+        condition: service_completed_successfully
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
+  # ===================================================
+  # 4. STREAMLIT - INTERFAZ PRICEWISE AI
+  # ===================================================
+  frontend:
+    build:
+      context: ./services/frontend
+
+    restart: unless-stopped
+
+    environment:
+      PRICEWISE_API_URL: http://api:8000
+
+    # Ruta compatible con pricewise_app.py
+    volumes:
+      - ./datalake/processed:/app/datalake/processed:ro
+
+    ports:
+      - "8503:8501"
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+# =====================================================
+# VOLUMENES PERSISTENTES
+# =====================================================
+volumes:
+  datos_bd:

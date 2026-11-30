@@ -1,0 +1,67 @@
+# =============================================================================
+# requirements.txt (RAÍZ) · Trabajo final · Ruta Avanzada
+# Diplomado de Análisis de Datos y Machine Learning en Python · FCEN · UdeA
+# =============================================================================
+# Entorno de DESARROLLO: notebooks, entrenamiento del modelo, pruebas y ejecución
+# local de los servicios sin Docker. NO se instala en las imágenes Docker: cada
+# servicio tiene su propio requirements.txt, liviano, en services/<servicio>/.
+#
+#   mi-proyecto/
+#   ├── requirements.txt                 ← este archivo
+#   └── services/
+#       ├── api/requirements.txt         ← FastAPI + modelo + BD
+#       ├── frontend/requirements.txt    ← Streamlit (o Gradio)
+#       ├── etl/requirements.txt         ← datalake → BD
+#       └── buscador/requirements.txt    ← OPCIONAL: búsqueda web
+#
+# Python 3.11 o 3.12 (usa la MISMA versión menor en tu entorno y en tus Dockerfile,
+# p. ej. FROM python:3.11-slim).
+# Recomendado: uv (https://docs.astral.sh/uv/ · instalar: python -m pip install uv)
+#     uv venv --python 3.11           (crea .venv/ y descarga Python si hace falta)
+#     .venv\Scripts\activate          (Windows)   |   source .venv/bin/activate   (Mac/Linux)
+#     uv pip install -r requirements.txt
+# Sin uv:  python -m venv .venv  →  activar  →  python -m pip install -r requirements.txt
+#
+# ⚠ El modelo se entrena aquí y se carga en la API: scikit-learn (y joblib) deben
+#   tener la MISMA versión en los dos lados. Al terminar de entrenar, congela:
+#     uv pip freeze > requirements-lock.txt
+#   y copia la versión exacta de scikit-learn a services/api/requirements.txt.
+# =============================================================================
+
+# --- Datos, visualización y modelado (igual que la Ruta Fundamentos) ---------
+numpy>=1.26,<3
+pandas>=2.2,<3
+scipy>=1.11
+pyarrow>=15
+matplotlib>=3.8
+seaborn>=0.13
+plotly>=5.20
+scikit-learn>=1.5,<2
+statsmodels>=0.14
+joblib>=1.3
+
+# --- Notebooks ---------------------------------------------------------------
+ipykernel>=6.29
+ipywidgets>=8.1
+
+# --- Base de datos (para el ETL y para explorar la BD desde los notebooks) ---
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.1      # controlador de PostgreSQL (cámbialo si usas MySQL: pymysql; MongoDB: pymongo)
+python-dotenv>=1.0        # lee las variables de .env (nunca subas .env, solo .env.example)
+
+# --- Correr los servicios localmente sin Docker (útil para depurar) ----------
+-r services/api/requirements.txt
+-r services/frontend/requirements.txt
+
+# --- Calidad: pruebas y estilo -----------------------------------------------
+pytest>=8.0
+httpx2>=2.0               # cliente HTTP que usa TestClient de FastAPI/Starlette (si tu FastAPI es antiguo: httpx)
+ruff>=0.5                 # revisa y formatea el código (ruff check . / ruff format .)
+
+# --- Opcionales: «suma para destacar» (descomenta solo lo que uses) ----------
+# optuna>=3.6             # búsqueda bayesiana de hiperparámetros
+# mlflow>=2.12            # seguimiento de experimentos y registro de modelos
+# shap>=0.45              # explicabilidad
+# evidently>=0.4          # monitoreo de deriva de datos
+# alembic>=1.13           # migraciones del esquema de la BD
+# tensorflow>=2.16,<2.19  # Deep Learning (≈ 1 GB; si la API sirve un modelo Keras, agrégalo también allí)

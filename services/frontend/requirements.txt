@@ -1,0 +1,11 @@
+# services/frontend/requirements.txt · imagen Docker de la interfaz
+# El frontend NO carga el modelo ni se conecta a la BD: todo lo pide a la API por HTTP.
+
+streamlit>=1.46           # CMD ["python", "-m", "streamlit", "run", "app.py", "--server.port=8501", "--server.address=0.0.0.0"]
+                          # (en local también: python -m streamlit run app.py, por si tu equipo bloquea streamlit.exe)
+requests>=2.31            # llamar a la API (URL desde una variable de entorno, p. ej. API_URL=http://api:8000)
+pandas>=2.2,<3
+plotly>=5.20
+
+# Alternativa a Streamlit (usa una de las dos)
+# gradio>=4.36

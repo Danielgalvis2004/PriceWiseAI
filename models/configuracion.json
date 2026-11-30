@@ -1,0 +1,12 @@
+{
+    "variables": [
+        "precio_anterior",
+        "precio_hace_2"
+    ],
+    "fecha_corte": "2025-10-13",
+    "registros_entrenamiento": 8598,
+    "registros_prueba": 3727,
+    "moneda": "EUR",
+    "objetivo": "siguiente_precio_observado",
+    "version": "1.0"
+}

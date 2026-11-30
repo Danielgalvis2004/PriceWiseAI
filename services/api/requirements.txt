@@ -1,0 +1,22 @@
+# services/api/requirements.txt · imagen Docker de la API (FastAPI)
+# Solo lo necesario para SERVIR el modelo: nada de Jupyter, gráficas ni entrenamiento.
+
+fastapi>=0.111,<1
+uvicorn[standard]>=0.30   # servidor: CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+pydantic>=2.7,<3          # esquemas de entrada/salida de /predict
+pydantic-settings>=2.3    # configuración desde variables de entorno (.env)
+
+# Base de datos
+sqlalchemy>=2.0,<3
+psycopg[binary]>=3.1      # PostgreSQL (MySQL: pymysql · MongoDB: pymongo)
+
+# Modelo
+# ⚠ Reemplaza el rango por la versión EXACTA con la que entrenaste (míralo en requirements-lock.txt),
+#   p. ej. scikit-learn==1.6.1; si no coinciden, joblib.load puede fallar o predecir distinto.
+scikit-learn>=1.5,<2
+joblib>=1.3
+numpy>=1.26,<3
+pandas>=2.2,<3
+
+# Opcional
+# tensorflow-cpu>=2.16,<2.19  # solo si sirves un modelo Keras (.keras); en Windows usa tensorflow
